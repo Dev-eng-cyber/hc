@@ -26,4 +26,4 @@ hc:
     client-essai: ${HC_CLIENT_ESSAI:false}
     admin-mot-de-passe: ${HC_ADMIN_MOT_DE_PASSE:}
   jetons:
-    duree-code-autorisation: 1m
+    duree-code-autorisation: 15m

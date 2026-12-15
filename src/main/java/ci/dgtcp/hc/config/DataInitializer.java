@@ -96,7 +96,7 @@ public class DataInitializer implements CommandLineRunner {
                     .structure("DSI")
                     .telephone("+2250140981499")
                     .motDePasse(passwordEncoder.encode(mdp))
-                    .premierConnexion(false)
+                    .premierConnexion(true)
                     .statut(Agent.StatutCompte.ACTIF.name())
                     .echecsConnexion(0)
                     .profil(PROFIL_ADMIN)
