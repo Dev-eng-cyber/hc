@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/hc?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: "${DB_PASSWORD}"
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+server:
+  port: 9000
+
+# Paramètres et règles de gestion du projet (préfixe hc.*)
+hc:
+  issuer: http://localhost:9000
+  login-url: http://localhost:9000/swagger-ui/index.html
+  totp:
+    enabled: true
+  jetons:
+    duree-code-autorisation: 15m
+    duree-id-token: 15m
+    duree-access-token: 15m
+    duree-refresh-token: 8h
+  sms:
+    longueur-code: 6
+    validite: 5m
+    essais-max: 3
+    code-dev-active: false
+  mot-de-passe:
+    longueur-provisoire: 12
+    validite-provisoire: 72h
+    longueur-min-definitif: 10
+    erreurs-avant-verrouillage: 5
+    duree-verrouillage: 15m
+  session:
+    inactivite-max: 30m
+  client:
+    longueur-secret-octets: 32
+  cors:
+    origines: http://localhost:4200

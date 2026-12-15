@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?sslMode=VERIFY_IDENTITY&serverTimezone=UTC
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: false
+
+server:
+  port: ${PORT:9000}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+        same-site: none
+
+hc:
+  issuer: ${HC_ISSUER}
+  login-url: ${HC_LOGIN_URL}
+  cors:
+    origines: ${HC_CORS_ORIGINES:}
+  init:
+    resh-simule: ${HC_RESH_SIMULE:true}
+    agents-test: ${HC_AGENTS_TEST:false}
+    client-essai: ${HC_CLIENT_ESSAI:false}
+    admin-mot-de-passe: ${HC_ADMIN_MOT_DE_PASSE:}
+  jetons:
+    duree-code-autorisation: 1m
