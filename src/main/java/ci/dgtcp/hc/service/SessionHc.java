@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ci.dgtcp.hc.repository.AgentRepository;
-import java.util.ArrayList;
 
 @Component
 @RequiredArgsConstructor
@@ -52,7 +51,7 @@ public class SessionHc {
     }
 
     /** choose et verify exigent un mot de passe valide dans CETTE session. */
-    public void exigerMotDePasseValide(HttpServletRequest req, String matricule) {
+    public void exigerMotDePasseValide(String matricule) {
         HttpSession session = req.getSession(false);
         Object valeur = session == null ? null : session.getAttribute(ATTR_MDP_OK);
         if (valeur == null || !valeur.equals(normaliser(matricule))) {

@@ -3,7 +3,6 @@ package ci.dgtcp.hc.controller;
 import ci.dgtcp.hc.dto.AuthResponse;
 import ci.dgtcp.hc.dto.ChangePasswordRequest;
 import ci.dgtcp.hc.dto.Choose2faRequest;
-import ci.dgtcp.hc.dto.InitTempPasswordRequest;
 import ci.dgtcp.hc.dto.LoginRequest;
 import ci.dgtcp.hc.dto.Verify2faRequest;
 import ci.dgtcp.hc.entity.Agent;
@@ -126,7 +125,7 @@ public class AuthController {
             HttpServletRequest httpRequest) {
         String ip = extraireIp(httpRequest);
         try {
-            sessionHc.exigerMotDePasseValide(httpRequest, request.getMatricule());
+            sessionHc.exigerMotDePasseValide(request.getMatricule());
             Agent agent = authService.verifierEligible2fa(request.getMatricule());
             String methode = request.getMethode() == null ? "" : request.getMethode().trim().toUpperCase();
             boolean veutTotp = "QR_CODE".equals(methode) || "TOTP".equals(methode);
@@ -238,7 +237,7 @@ public class AuthController {
             HttpServletResponse httpResponse) {
         String ip = extraireIp(httpRequest);
         try {
-            sessionHc.exigerMotDePasseValide(httpRequest, request.getMatricule());
+            sessionHc.exigerMotDePasseValide(request.getMatricule());
 
             boolean valide = authService.verifierCode2fa(request.getMatricule(), request.getCode(), ip);
             if (!valide) {
