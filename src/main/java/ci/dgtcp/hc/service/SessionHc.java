@@ -19,6 +19,9 @@ import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
 import org.springframework.stereotype.Component;
 
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +55,8 @@ public class SessionHc {
 
     /** choose et verify exigent un mot de passe valide dans CETTE session. */
     public void exigerMotDePasseValide(String matricule) {
+        HttpServletRequest req =
+                ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
         HttpSession session = req.getSession(false);
         Object valeur = session == null ? null : session.getAttribute(ATTR_MDP_OK);
         if (valeur == null || !valeur.equals(normaliser(matricule))) {
