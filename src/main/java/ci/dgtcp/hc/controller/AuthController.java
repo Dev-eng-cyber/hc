@@ -250,13 +250,17 @@ public class AuthController {
                     true, "Connexion et double authentification reussies.", request.getMatricule(), "AUTHENTIFIE");
             response.setRedirectUrl(redirectUrl);
             Agent agent = authService.recupererAgent(request.getMatricule());
+            boolean admin = "ADMIN_HC".equals(agent.getProfil());
             response.setProfil(agent.getProfil());
-            response.setAdmin("ADMIN_HC".equals(agent.getProfil()));
-            response.setDestination("ADMIN_HC".equals(agent.getProfil()) ? "CONSOLE_ADMIN" : "APPLICATION");
+            response.setAdmin(admin);
+            response.setDestination(admin ? "CONSOLE_ADMIN" : "APPLICATION");
 
-            ConsoleTokenService.Jeton jeton = consoleTokenService.emettre(agent);
-            response.setAccessToken(jeton.valeur());
-            response.setExpiresIn(jeton.expiresIn());
+            // Jeton de la console d'administration : réservé à l'administrateur
+            if (admin) {
+                ConsoleTokenService.Jeton jeton = consoleTokenService.emettre(agent);
+                response.setAccessToken(jeton.valeur());
+                response.setExpiresIn(jeton.expiresIn());
+            }
             return ResponseEntity.ok(response);
 
         } catch (SecurityException ex) {
