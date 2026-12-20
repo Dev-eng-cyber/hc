@@ -1,6 +1,8 @@
 package ci.dgtcp.hc.controller;
 
 import ci.dgtcp.hc.dto.AuthResponse;
+import ci.dgtcp.hc.dto.AgentDto;
+import ci.dgtcp.hc.dto.AuthenticatedSessionDto;
 import ci.dgtcp.hc.dto.ChangePasswordRequest;
 import ci.dgtcp.hc.dto.Choose2faRequest;
 import ci.dgtcp.hc.dto.LoginRequest;
@@ -9,8 +11,12 @@ import ci.dgtcp.hc.entity.Agent;
 import ci.dgtcp.hc.service.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,26 +32,42 @@ public class AuthController {
     private final AuthService authService;
     private final SessionHc sessionHc;
     private final ConsoleTokenService consoleTokenService;
-    private final OtpService otpService;
     private final TotpService totpService;
-    private final SmsSimulationService smsSimulationService;
     private final JournalService journalService;
 
     public AuthController(
             AuthService authService, SessionHc sessionHc, ConsoleTokenService consoleTokenService,
-            OtpService otpService,
             TotpService totpService,
-            SmsSimulationService smsSimulationService,
             JournalService journalService) {
         this.authService = authService;
         this.sessionHc = sessionHc;
         this.consoleTokenService = consoleTokenService;
-        this.otpService = otpService;
         this.totpService = totpService;
-        this.smsSimulationService = smsSimulationService;
         this.journalService = journalService;
     }
 
+    @GetMapping("/csrf")
+    public ResponseEntity<Void> csrf(CsrfToken csrfToken) {
+        csrfToken.getToken();
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/session")
+    public ResponseEntity<AuthenticatedSessionDto> session(Authentication authentication) {
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || AuthorityUtils.authorityListToSet(authentication.getAuthorities()).contains("ROLE_ANONYMOUS")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Agent agent = authService.recupererAgent(authentication.getName());
+        boolean admin = "ADMIN_HC".equals(agent.getProfil());
+        ConsoleTokenService.Jeton jeton = admin ? consoleTokenService.emettre(agent) : null;
+        return ResponseEntity.ok(new AuthenticatedSessionDto(
+                AgentDto.de(agent),
+                jeton == null ? null : jeton.valeur(),
+                jeton == null ? null : jeton.expiresIn()));
+    }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
@@ -69,7 +91,7 @@ public class AuthController {
             response.setSmsActif(agent.isSmsActive());
             boolean totpDispo = authService.isTotpDisponible();
             response.setTotpDisponible(totpDispo);
-            response.setMethodesDisponibles(totpDispo ? List.of("SMS", "TOTP") : List.of("SMS"));
+            response.setMethodesDisponibles(totpDispo ? List.of("TOTP") : List.of());
             return ResponseEntity.ok(response);
         } catch (SecurityException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new AuthResponse(
@@ -165,20 +187,10 @@ public class AuthController {
             }
 
             if ("SMS".equals(methode)) {
-                String otp = otpService.genererOtp(agent);
-                String telephoneMasque = smsSimulationService.envoyerOtpSimule(agent.getTelephone(), otp);
-                journalService.enregistrer(
-                        "2FA_SMS_ENVOYE",
-                        agent.getMatricule(),
-                        agent.getMatricule(),
-                        ip,
-                        "OTP SMS simule");
-
-                response.setSucces(true);
-                response.setMessage("Code OTP SMS envoye (simulation). Valide pendant 5 minutes.");
-                response.setTelephoneMasque(telephoneMasque);
-                authService.memoriserMethode2fa(agent.getMatricule(), "SMS");
-                return ResponseEntity.ok(response);
+                response.setSucces(false);
+                response.setMessage("Le canal SMS n'est pas configure. Utilisez TOTP ou contactez l'administrateur HC.");
+                response.setProchaineEtape("CHOIX_2FA");
+                return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
             }
 
             if (veutTotp) {

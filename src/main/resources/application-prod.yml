@@ -21,9 +21,11 @@ hc:
   cors:
     origines: ${HC_CORS_ORIGINES:}
   init:
-    resh-simule: ${HC_RESH_SIMULE:true}
-    agents-test: ${HC_AGENTS_TEST:false}
-    client-essai: ${HC_CLIENT_ESSAI:false}
+    admin-matricule: ${HC_ADMIN_MATRICULE:}
+    admin-nom: ${HC_ADMIN_NOM:}
+    admin-prenom: ${HC_ADMIN_PRENOM:}
+    admin-telephone: ${HC_ADMIN_TELEPHONE:}
+    admin-structure: ${HC_ADMIN_STRUCTURE:}
     admin-mot-de-passe: ${HC_ADMIN_MOT_DE_PASSE:}
   jetons:
     duree-code-autorisation: 15m
