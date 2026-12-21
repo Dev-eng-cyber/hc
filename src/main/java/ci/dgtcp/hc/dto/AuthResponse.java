@@ -23,10 +23,12 @@ public class AuthResponse {
     private String telephoneMasque;
     private String otpAuthUri;
     private Boolean totpActif;   // null = non renseigne (autres endpoints)
+    private boolean smsActif;
     private String redirectUrl;   // adresse /oauth2/authorize à rouvrir après les deux facteurs
 
     public String getRedirectUrl() { return redirectUrl; }
     public void setRedirectUrl(String redirectUrl) { this.redirectUrl = redirectUrl; }
+    public boolean isSmsActif() { return smsActif; }
 
     public AuthResponse() {
     }
@@ -39,5 +41,6 @@ public class AuthResponse {
     }
 
     public void setSmsActif(boolean smsActive) {
+        this.smsActif = smsActive;
     }
 }

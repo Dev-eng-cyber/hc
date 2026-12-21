@@ -17,7 +17,7 @@ server:
 # Paramètres et règles de gestion du projet (préfixe hc.*)
 hc:
   issuer: http://localhost:9000
-  login-url: http://localhost:9000/swagger-ui/index.html
+  login-url: "${HC_LOGIN_URL:http://localhost:9000/}"
   totp:
     enabled: true
   jetons:
@@ -29,7 +29,6 @@ hc:
     longueur-code: 6
     validite: 5m
     essais-max: 3
-    code-dev-active: false
   mot-de-passe:
     longueur-provisoire: 12
     validite-provisoire: 72h

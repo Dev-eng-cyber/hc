@@ -23,8 +23,7 @@ public record HcProperties(
     public record Sms(
             @DefaultValue("6") int longueurCode,
             @DefaultValue("5m") Duration validite,
-            @DefaultValue("3") int essaisMax,
-            @DefaultValue("false") boolean codeDevActive) {}
+            @DefaultValue("3") int essaisMax) {}
 
     public record MotDePasse(
             @DefaultValue("12") int longueurProvisoire,

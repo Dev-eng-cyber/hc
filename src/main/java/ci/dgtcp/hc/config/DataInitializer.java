@@ -25,12 +25,13 @@ import java.util.Set;
 public class DataInitializer implements CommandLineRunner {
 
     private static final String PROFIL_ADMIN = "ADMIN_HC";
-    @Value("${hc.init.resh-simule:false}")  private boolean reshSimule;
-    @Value("${hc.init.agents-test:false}")  private boolean agentsTest;
-    @Value("${hc.init.client-essai:false}") private boolean clientEssai;
+    @Value("${hc.init.admin-matricule:}") private String adminMatricule;
+    @Value("${hc.init.admin-nom:}") private String adminNom;
+    @Value("${hc.init.admin-prenom:}") private String adminPrenom;
+    @Value("${hc.init.admin-telephone:}") private String adminTelephone;
+    @Value("${hc.init.admin-structure:}") private String adminStructure;
     @Value("${hc.init.admin-mot-de-passe:}") private String adminMotDePasse;
 
-    /** {matricule, nom, prénom, structure, actif} : les 4 premiers sont aussi des comptes HC. */
     /** {matricule, nom, prénom, téléphone, structure, actif} : les 4 premiers sont aussi des comptes HC. */
     private static final String[][] AGENTS_RESH = {
             {"123456A", "Aka", "Kouadio Franck", "+2250140981499", "DSI", "true"},
@@ -70,32 +71,34 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) throws Exception {
         boolean dev = environment.acceptsProfiles(Profiles.of("dev"));
 
-        // RESH simulé : en dev, ou en prod si HC_RESH_SIMULE=true (données fictives)
-        if (dev || reshSimule) {
+        if (dev) {
             initialiserReshSimule();
-        }
-
-        // Comptes de test (mot de passe provisoire connu) : jamais en prod par défaut
-        if (dev || agentsTest) {
             creerAgentTest("TEST001", "Kone", "Awa", "+2250700000001", "DSI");
             creerAgentTest("234567B", "Diallo", "Mariam", "+2250700000002", "DAF");
             creerAgentTest("345678C", "Yao", "Serge", "+2250700000003", "DGTCP");
         }
 
-        String matriculeAdmin = "123456A";
+        String matriculeAdmin = adminMatricule.trim().toUpperCase();
+        if (matriculeAdmin.isBlank()) {
+            throw new IllegalStateException("Variable HC_ADMIN_MATRICULE obligatoire pour configurer l'administrateur principal.");
+        }
         if (!agentRepository.existsByMatricule(matriculeAdmin)) {
-            String mdp = !adminMotDePasse.isBlank() ? adminMotDePasse : (dev ? "Provisoire2026" : null);
-            if (mdp == null) {
+            if (adminMotDePasse.isBlank()
+                    || adminNom.isBlank()
+                    || adminPrenom.isBlank()
+                    || adminTelephone.isBlank()
+                    || adminStructure.isBlank()) {
                 throw new IllegalStateException(
-                        "Variable HC_ADMIN_MOT_DE_PASSE obligatoire pour créer le premier administrateur.");
+                        "Variables HC_ADMIN_NOM, HC_ADMIN_PRENOM, HC_ADMIN_TELEPHONE, "
+                                + "HC_ADMIN_STRUCTURE et HC_ADMIN_MOT_DE_PASSE obligatoires pour créer le premier administrateur.");
             }
             Agent admin = Agent.builder()
                     .matricule(matriculeAdmin)
-                    .nom("Aka")
-                    .prenom("Kouadio Franck")
-                    .structure("DSI")
-                    .telephone("+2250140981499")
-                    .motDePasse(passwordEncoder.encode(mdp))
+                    .nom(adminNom.trim())
+                    .prenom(adminPrenom.trim())
+                    .structure(adminStructure.trim())
+                    .telephone(adminTelephone.trim())
+                    .motDePasse(passwordEncoder.encode(adminMotDePasse))
                     .premierConnexion(true)
                     .statut(Agent.StatutCompte.ACTIF.name())
                     .echecsConnexion(0)
@@ -113,8 +116,7 @@ public class DataInitializer implements CommandLineRunner {
             });
         }
 
-        // Client OIDC d'essai : secret connu, donc dev ou HC_CLIENT_ESSAI=true seulement
-        if (dev || clientEssai) {
+        if (dev) {
             initialiserClientEssai();
         }
     }
